@@ -134,19 +134,37 @@ plain-text versions use the same numbers.
 Check the size: the HTML must be **under 40 KB** (40,000 characters). If it is larger, shorten
 the text (fewer items, shorter paragraphs) until it fits; never drop the tables or the Sources.
 
-### Step 7: send
-Use the Gmail send tool **once**:
-- `to`: the owner's own address, from your scheduled task's instructions.
-- `bcc`: the readers, from your scheduled task's instructions. Readers never go in `to` or `cc`,
-  so they never see each other's addresses.
-- `subject`: `Markets Digest · <Ddd D Mmm> · <the day's main story in 3 to 6 words>`,
-  for example `Markets Digest · Mon 23 Nov · Tech sell-off deepens`.
-- `htmlBody`: the filled-in template (section 6), the whole document as one string.
-- `body`: the plain-text version (section 6). Never Markdown: no `#`, `**` or `|` tables.
-- No attachments, no signature.
+### Step 7: send (via a checked draft)
+**Why this step is strict:** on 27, 28 and 29 Nov 2026 the task built a real digest in its files
+but called the send tool with the body "placeholder" / "<PLACEHOLDER>", and the readers received
+an empty email (on two days followed by a second one). The draft check below exists so that can
+never happen again. Never put a placeholder, a summary or "see file" in any Gmail tool call: always
+the full text.
 
-If sending fails, try once more. If it fails again, do not send by any other route: save the digest
-(step 8) and report the error.
+1. **Write the two files.** Save the filled-in template (section 6) as `email.html` and the
+   plain-text version as `email.txt` in your working folder.
+2. **Check the files.** From the public repo folder, run
+   `python3 -m pipeline.check_email <path>/email.html <path>/email.txt`. Continue only if it prints
+   `OK`; otherwise fix the email and run it again.
+3. **Create a draft** with the Gmail create-draft tool, using the full contents of the two files,
+   copied exactly, never re-typed or shortened:
+   - `to`: the owner's own address, from your scheduled task's instructions.
+   - `bcc`: the readers, from your scheduled task's instructions. Readers never go in `to` or
+     `cc`, so they never see each other's addresses.
+   - `subject`: `Markets Digest · <Ddd D Mmm> · <the day's main story in 3 to 6 words>`,
+     for example `Markets Digest · Mon 23 Nov · Tech sell-off deepens`.
+   - `htmlBody`: all of `email.html`, as one string.
+   - `body`: all of `email.txt`. Never Markdown: no `#`, `**` or `|` tables.
+   - No attachments, no signature.
+4. **Check the draft, not your memory of it.** Fetch the draft you just made with the Gmail
+   get-draft tool. Save its HTML body to `draft.html` and its plain-text body to `draft.txt`, then
+   run `python3 -m pipeline.check_email <path>/draft.html <path>/draft.txt`.
+   - If it prints `OK`: send the draft with the Gmail send tool, passing only its `draftId`.
+   - If not: delete that draft, create it again from the files (step 3) and check again (step 4)
+     once more. If the second draft also fails, delete it, **send nothing**, save the digest
+     (step 8) and put "draft check failed" and the script's output in your run report.
+5. Send exactly once. If the send call itself fails, try once more with the same `draftId`. If it
+   fails again, do not send by any other route: save the digest (step 8) and report the error.
 
 **Check the HTML arrived.** Fetch the message you just sent (the send result gives its `id`) with
 the Gmail get-message tool and `messageFormat: FULL_CONTENT`. Its `htmlBody` must contain `<table`

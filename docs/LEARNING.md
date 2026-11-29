@@ -484,3 +484,17 @@ Google Sheets can treat a typed value starting with `=` as a formula, and formul
 `=IMPORTDATA(...)` can send data to an outside address. Our logs contain text the digest task
 wrote from web pages, so the mirror writes with `valueInputOption=RAW`: every value is stored
 exactly as it is, text stays text, and nothing is ever run as a formula.
+
+## Incident: placeholder emails (27-29 Nov 2026)
+
+**What happened.** On 27, 28 and 29 November the readers received an email whose whole body was the word "placeholder". The digest itself had been written correctly (the saved copies in the data repo are complete), but when the AI task called the Gmail send tool it passed a stand-in instead of the 38 KB of real HTML. Long tool calls are where a model is most tempted to abbreviate.
+
+**The fix: check what is actually stored, not what you meant to send.** The task now:
+1. writes the email to two files and checks them with `pipeline/check_email.py` (over 2,000 characters, has "Sources" and a `[1]` reference, no "placeholder", "{{" or "TODO");
+2. saves the email as a Gmail **draft**;
+3. reads the draft back from Gmail and runs the same check on it;
+4. sends that exact draft by its ID, only if the check passed.
+
+The idea is a **pre-flight check on the real artefact**: the same principle as testing the deployed site rather than the source code. A rule in the instructions relies on the model remembering it; a script that must print `OK` before the send is much harder to skip.
+
+**Interview angle:** a good example of a silent failure (every run reported success), found by looking at the output rather than the logs, and fixed with a guard placed at the last point before the user is affected.
